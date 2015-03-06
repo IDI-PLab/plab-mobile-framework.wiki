@@ -1,0 +1,1 @@
+Here we will describe how you may communicate with the Bluetooth connection in a Processing sketch using the app.
