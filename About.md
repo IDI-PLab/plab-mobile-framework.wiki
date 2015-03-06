@@ -1,0 +1,14 @@
+# Created for
+The PLab Mobile Framework is created for educational usage in the course programming lab at [NTNU][1].
+
+The students in this course control an Arduino through a Bluetooth connection with this app. A [Processing][2] sketch created by the students are hosted on NTNU servers, allowing the students to easily create a GUI to control their Arduino.
+
+# Technology Used
+The project uses [Apache Cordova][3] to build and run on both Android and iOS platforms. Plugins are used to get Bluetooth and Bluetooth LE support.
+
+To display the student created GUI, [Processing.js][4] is used. Version 1.4.1 of this software is used. This version is favored over version 1.4.7 and 1.4.8 because of how it treats touch events.
+
+[1]: http://www.ntnu.edu "Norwegian University of Science and Technology - NTNU"
+[2]: https://processing.org "Processing"
+[3]: http://cordova.apache.org "Apache Cordova"
+[4]: http://processingjs.org "Processing.js"
