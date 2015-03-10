@@ -9,11 +9,9 @@ The app uses a asyncrounous file model, while Processings' model is synchrounous
 
     String imageURL = "http://folk.ntnu.no/USERNAME/PATH";
     PImage im;
-     
     void setup() {
       loadImage(imageURL);
     }
-     
     void draw() {
       background(0);
       image(im, 0, 0);
