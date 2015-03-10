@@ -1,3 +1,34 @@
 # Peculiar Behaviour
 
+## Numbers
+The app uses Processing.js to interpret the sketch. This means that different types of numbers do not exists. Therefore if your code is dependent on using integers, explicit casting is neccessary.
+    int(number)
+
+## Images
+The app uses a asyncrounous file model, while Processings' model is synchrounous. So image loading is different by nature. Also, referencing images by relative paths does not work, as this would presume the image existed within the framework of the app itself. So you must use absolute paths to reference an image. You are recommended to use a pattern as this:
+
+    String imageURL = "http://folk.ntnu.no/USERNAME/PATH";
+    PImage im;
+     
+    void setup() {
+      loadImage(imageURL);
+    }
+     
+    void draw() {
+      background(0);
+      image(im, 0, 0);
+    }
+
 # Known Issues
+
+## Mouse Events
+The app is designed to run on mobile devices without a mouse. Touch events are interpreted as mouse events. A simple touch is generally interpreted as a mouse click. Similarities and differences to normal Processing code includes use of mouseX and mouseY for current location, pmouseX and pmouseY for previous location. Also it is worth noting this behaviour of event callbacks:
+
+### mouseDragged()
+Called when moving finger across screen. Is not called on simple tap.
+
+### mouseMoved()
+Only called once; first time your finger touches the screen. So, the use of this call is exceptionally limited.
+
+### mouseDragged(MouseEvent e) / mouseMoved(MouseEvent e) / mouseClicked(MouseEvent e) etc.
+The methods are called, but the event is an undefined object. Referencing it would cause an exception. Therefore you are adviced to use the method calls without the argument.
