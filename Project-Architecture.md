@@ -96,16 +96,51 @@ For a string to be translatable, it must be located in a DOM object with attribu
 * `updateFromNode(node)` - tranlates all translatable text from, but not including the DOM node argument.
 
 ## Settings
-Settings API description
+To get one standardized way of creating elements for the settings menu and storing their values, the `plab.settingsController` has been created. It is the responsibility of this object to build, hide and show the settings screen. It has also the responsibility to store and retrieve values of the settings.
+
+The code responsible for treating settings is located in _settings.js_.
+
+To add an additional setting item or group, call `plab.settingsController.addSettingItem(item)`. The structure of the expected item, and which setting types (text/checkbox etc.) that are supported is documented in _settings.js_, directly beneath licence text.
+
+All methods prefixed with `create` are used for building DOM objects internally.
+
+`showSettings()`, `hideSettings()` and `toggleSettings()` can be used to show or hide settings screen.
+
+`addSettingsItem(item)` adds a new item to the menu, as said above.
+
+`getSettingValue(id)` and `setSettingValue(id, val)` should be used to get or set a setting value externally.
 
 # Bluetooth Connection
-Bluetooth communication description. How Bluetooth plugins may be written.
+The app has as a target to allow a user to easily communicate to either a Bluetooth or Bluetooth Low Energy device. As such, a standardized way of communicating with communication devices has been created.
+
+In order to support communications from multiple communication providers, an interface for such devices has been created. A communication controller called `plabBT` located in _bluetooth.js_ has the responsibility to keep track of all such registered implementing proxies (reffered to as "plugin" or "mode"). This controller also has the responsibility to update the DOM with the neccesary elements to select such a plugin.
+
+Every plugin MUST implement every element of the `plabBTMode` prototype which is located and documented in _bluetooth.js_. It is the plugins responsibility to register itself with `plabBT` using the method `addMode(mode)`.
+
+`plabBT` contains methods for selecting mode by id, unset mode (remove all knowledge of previous connections), adding new modes, listing devices available for connections from the current set mode, cancel listing of devices (`stopListDevices`), creation of device descriptors (as used by `plabBT` itself), connecting to a device by id, disconnecting from a device, sending a message to remote device, and registering a callback functions for when messages are received from remote device.
+
+Currently there are two known modes/plugins. One supporting serial over normal Bluetooth (SPP) and one supporting serial over Bluetooth Low Energy. Allthough only Bluetooth implementations are currently known, there is no reason (but practical use cases) for limiting this communication protocol to Bluetooth.
+
 ## Bluetooth Plugins
-BT plugin API description
-### BT
-BT plugin description
-### BTLE
-BTLE plugin description
+The following plugins/modes are included in the project:
+
+### Bluetooth
+Located in _bt-plugins/bts.js_. This plugin give support for normal Bluetooth communication.
+
+It has the peculiar behaviour of lising all paired Bluetooth devices immediately.
+
+Only Android has support for serial over Bluetooth (SPP), and therefore this plugin can (and SHOULD) be REMOVED if building to iOS. On iOS the plugin might support Nordic Semiconductor serial service over Bluetooth Low Energy, but this is already supported by the Bluetooth Low Energy plugin.
+
+### Bluetooth Low Energy
+Located in _bt-plugins/btle.js_. This plugin give support for Bluetooth Low Energy communication.
+
+This plugin adds a setting item where you can select Bluetooth Low Energy service for serial communication. This is done to support as many Bluetooth Low Energy devices as possible. The current supported services are:
+* Default (FFE0): The service used by HM-10 devices by default.
+* Nordic Semiconductor: The service used by Nordic Semiconductor devices for serial communication.
+
+To add additional services, in _btle.js_ modify the `plabAddBT4_0()` function. The following modifications are neccesary:
+* Extend `btMode.supportedServices` with a service identified with a descriptive identifier and correct values for service UUID (service), transmit UUID (descriptor) and receive UUID (descriptor).
+* Almost at the end, modify where the setting item is added to include your service (the statement `plab.settingsController.addSettingItem(...);`) by filling in an additional option in `options` array.
 
 # Processing
 Loading of processing, caching, where it all ends up
