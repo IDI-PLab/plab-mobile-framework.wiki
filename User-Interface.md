@@ -13,8 +13,8 @@ This document is written for version 2.0.1 of the PLab app.
 There are currently three main settings that may be altered. Presented in chronological order, they are:
 * Processing Source URL:
   * URL base: The beginning of the web address for your Processing sketch.
-  * URL end: The end of the web address for your Processing sketch (typically `.pde`).
-  When building the URL for the sketch, the app will take the literal content for these fields and combine them with user input given at the load stage to get the complete address.
+  * URL end: The end of the web address for your Processing sketch (typically `.pde`).  
+When building the URL for the sketch, the app will take the literal content for these fields and combine them with user input given at the load stage to get the complete address.
 * Processing Library Location: If you wish to include a Processing library in you sketch, write the complete address for it in this field. Useful things that could be in such a library file can be classes for buttons or any other code you frequently use.
 * BTLE Service: Serial communication through Bluetooth Low Energy can be done through different services. We have included two services that we are aware exists:
   * Default service: The service that is by default used by HM-10 devices.
