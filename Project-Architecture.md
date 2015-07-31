@@ -1,10 +1,100 @@
-# Project Structure
-File structure of project ...
+# Revision history
+* 2015-07-31: Initial description. Valid for v.2.0.1.
+
+# Main Goal
+The main goal for this document is to give an initial description of the architecture of an app. The app in question is named PLab, from the Norwegian name for the course it is made for, "ProgrammeringsLab". The main objective for this app is to present for students a simple way of creating user interfaces (UIs) on their mobile devices for control of Arduinos through Bluetooth or Bluetooth Low Energy.
+
+# Project File Structure
+The primary file structure of the project. File structure is descriped as
+- folder/file - _description_
+  - subfolder/file - _description_
+
+Structure:
+- / - _root folder_
+  - hooks/ - _Cordova hooks. No changes from default_
+  - res/ - _Resources. Contains app icons etc._
+  - www/ - _Main app folder_
+    - css/ - _CSS definitions folder_
+      - index.css - _NOT USED! Should be removed in future release_
+      - plab.css - _All app CSS definitions_
+    - img/ - _Inside app images folder_
+    - js/ - _App javascript folder_
+      - bt-plugins/ - _Bluetooth plugins folder_
+        - btle.js - _Bluetooth Low Energy support plugin_
+        - bts.js - _Bluetooth serial (SPP) support plugin_
+      - processing.js/ - _Processing.js folder_
+        - AUTHORS - _Processing.js documentation_
+        - CHANGELOG - _Processing.js documentation_
+        - LICENCE - _Processing.js documentation_
+        - LICENCE-HEADER - _Processing.js documentation_
+        - processing-1.4.1.min.js - _Processing.js version used_
+        - processing-1.4.15.js - _NOT USED! Should be removed in future release_
+        - processing-1.4.15.min.js - _NOT USED! Should be removed in future release_
+        - processing.min.js - _NOT USED! Should be removed in future release_
+      - accelerometer.js - _Support for accessing the device accelerometer_
+      - bluetooth.js - _Bluetooth support. Bluetooth plugin API. All bluetooth plugins should only communicate through this for communication functionality. Settings and language are exempt from this rule_
+      - index.js - _Core app. Currently also holds injection object for Processing sketches. The latter may be moved in future release to processingfunc.js or a new file, as it is semantically the top layer of the app_
+      - internet.js - _Internet connectivity check code_
+      - language.js - _Multi language support. Holds ALL strings used in app UI_
+      - processingfunc.js - _Responsible for loading, caching and cleaning up after Processing sketches_
+      - settings.js - _API for in-app settings. Store and load settings as key-value pairs_
+    - lib/ - _App included Processing libraries_
+      - InterfacesInc.pde - _Processing interfaces available for user_
+    - index.html - _App html. All app initial content here_
+  - LICENCE.md - _Project licence_
+  - README.md - _Project readme_
+  - config.xml - _Project configurations. See [Cordova](https://cordova.apache.org) config explanations for more info_
+
+# Architecture Overview
+To get an initial overview of the architecture, we have decided to present it as a layered view.
+
+## Layered View
+The architecure of the app can be abstracted as a layered architecture. Every element in each layer can only communicate with other elements in the same layer (communication direction is shown with arrow (->) or no communication (|)), or with elements in the layer directly beneath. When no layer above should communicate directly to an element (actual sub element of other element in same layer), this is indicated as _this_.
+
+Layers:
+* (User code)
+* API definition | Processing environment
+* Phone feature support | Communication support -> _Bluetooth support plugins_
+* Core app
+
+Here "User code" refers to the code the user presents to be run in the app.  
+"API definition" is the API the app exposes to the user, defined in the `plabPjsBridge` object, located in _index.js_.  
+"Processing environment" refers to Processing.js.  
+"Phone feature support" refers to accelerometer, vibrator and similar features.  
+"Communication support" refers to the `plabBT` object, located in _bluetooth.js_.  
+"Bluetooth support plugins" should be seen as a sub-element of "Communication support", and should contain support for different Bluetooth (or possible other communcation ways). Any element here should implement the functionality described by the `plabBTMode` object, located in _bluetooth.js_.  
+"Core app" is the basic functionality of the app, in which all other features are dependent.
+
+Below follows a more detailed description on each of these elements.
+
+### Known Exceptions/Faults in Architecture
+* API definition `disconnect()` surpasses the layer beneath and communicates directly to the core app.
+
+## Namespace Considerations
+The entire project is written in javascript. As of such, all objects have global scope. To avoid namespace cluttering, all functionality and objects are either prefixed with `plab` or placed inside the `plab` object itself.
 
 # Core App
-What is considered the core features of the app
+The app has as its main objective to allow for fast development of UIs written in Processing and communicate through Bluetooth or Bluetooth Low Energy with external devices, in particular Arduinos.
+
+To achieve these goals, the app has defined some of its core features, in which all other functionality is dependent on. Here we will treat the most significant ones. Unless otherwise is stated, everything here is located in _index.js_.
+* Diplaying different screens with options to the user (`showIntro()`, `showConnect()`, `showUserSelect()`, `showProcessing()`). Running each of these may trigger callback functions, for example disconnecting from Bluetooth device.
+* Exposing an API to register setting items, see below.
+* Exposing an API to create multi language support, see below.
+
 ## Multi Language
-Multi language API description
+The app is originally created for a Norwegian university first year course. Therefore the main language of the app is considered Norwegian. To help students that may not be fluent in Norwegian or other people interested in functionality the app provides, an English translation has been created. An API to get current language strings have been created to support runtime changes in UI.
+
+All language support is located in _language.js_. To supply an additional translation of the app, fill in a meta object an place it in `plabLang.meta` array. The meta information required is: `text-key`, `icon` and `value`. The information is currently only used for check to see if the language is supported, but future releases should use the information in this object to generate the set language button. The current way of adding selection of language is to hard code `plabLangSupport.setLanguage(text-key)` in _index.html_. The translated strings should be filled in in the `plabLang` object, with proper `text-key : translation` pairs.
+
+For a string to be translatable, it must be located in a DOM object with attribute `data-text-key` set to the text key. A DOM object with this attribute should not have any children. Upon translation, any DOM element with this attribute has every text node removed, and a new text node with the translated text is inserted as a child of the given node.
+
+`plabLangSupport` is the API interface to change language and to get current language string.
+* `getText(key)` - gets the text with the given key.
+* `setLanguage(lang)` - sets the language to the one identified by lang.
+* `loadLanguage()` - loads the previous used language (called on app init).
+* `updateAll()` - Translates all translatable text available.
+* `updateFromNode(node)` - tranlates all translatable text from, but not including the DOM node argument.
+
 ## Settings
 Settings API description
 
