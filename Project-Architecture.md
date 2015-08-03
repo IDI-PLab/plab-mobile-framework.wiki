@@ -1,4 +1,5 @@
 # Revision history
+* 2015-08-03: Initial description extended with Processing and Additional Features. Valid for v.2.0.1.
 * 2015-07-31: Initial description. Valid for v.2.0.1.
 
 # Main Goal
@@ -143,9 +144,31 @@ To add additional services, in _btle.js_ modify the `plabAddBT4_0()` function. T
 * Almost at the end, modify where the setting item is added to include your service (the statement `plab.settingsController.addSettingItem(...);`) by filling in an additional option in `options` array.
 
 # Processing
-Loading of processing, caching, where it all ends up
+To allow the user to program a simple user interface very fast, Processing has been selected as Graphical User Interface (GUI) language. The Processing language is a derivate from the Java language, and to translate it to browser runnable (javascript) code, Processing.js has been selected. Processing.js version used in app is 1.4.1. This old version is used due to the handling of mouse events. All Processing.js functionality described in this section is located in _processingfunc.js_ unless stated otherwise.
+
+The Processing sketch is drawn to one canvas that exists in the app. The canvas is never replaced.
+
+Adding multiple files as sources is done in _index.js_ through `showAddFile()` and `acceptAddFile()`. The latter has as responisbility to build the additional files complete URL and store it in a list for actual load.
+
+Starting to load a new Processing sketch is issued from _index.js_ `showProcessing()`. This function has responsibility to select between cached and new sources. When loading from new sources, this function reads the main sketch source location and builds its complete URL. It then passes control to `plab.processingFunc.startLoadURLs()`.
+
+`startLoadURLs()` builds an array with file locations, including local `InterfacesInc.pde` as first element, and if specified external library as second element. The array holding these file location is then passed to actual load stage, and a callback to check status of loaded files and processing sketch is started.
+
+To allow for caching of previous sketch, a custom load function has been created. This function is a modified version of Processing.js v.1.4.15 `loadSketchFromSources`, and is named `loadAndCacheSketchFromSources`. This function starts with clearing the cached data, and asynchronous load all files requested. When all files are successfully loaded, their content is concatenated. The concatenated content is then cached and passed to Processing.js for translation.
+
+After Processing.js has loaded the new sketch, the first timeout of callback started by `startLoadURLs()` has the responsibility to inject `plabPjsBridge` from _index.js_ into the running sketch.
 
 # Additional Features
-Additional novel features
+In this section we describe some additional features, and how they are created in the app.
+
 ## Internet Connectivity
-Internet connectivity check, responsiveness
+To allow for a better user experience, the app checks the state of Internet connectivity. The check itself only modifies Internet connectivity status `data-text-key` attribute, asks language support to update this nodes text and changes CSS classes of document. All user interface changes are done through CSS selectors, defined in _plab.css_.
+
+## Vibrate Support
+Vibration support is added through a plugin. The plugin claims to follow W3C standards. Calls to vibrate are directly passed on to this plugin.
+
+## Orientation Listening
+To allow the user to be aware of orientation of device, html5 `deviceorientation` listening is used directly. _InterfacesInc.pde_ show user accessible data from the generated events.
+
+## Acceleration Listening
+To allow the user to be aware of device motion, an acceleration plugin is used. _accelerometer.js_ wraps the functionality of this plugin and has as responsibility to generate listening support for multiple registered listeners.
