@@ -1,5 +1,5 @@
 # Programming Lab Code URI Protocol
-This is a simple text based protocol for transfer of either URIs that locate Processing sketches on the Internet or actual Processing code. The protocol is introduced into the project after release 2.0.1.
+This is a simple text based protocol for transfer of either URIs that locate Processing sketches on the Internet or actual Processing code. The protocol is introduced into the project release 2.1.0.
 
 ## Version
 The protocol current version is 0.1
@@ -47,3 +47,10 @@ After this response, no further communication over the protocol is expected.
 The protocol is by default NOT ENABLED. It can be enabled by going to settings, and check out the `Enable PLCUP` checkbox. The setting `PLCUP timeout` is given in seconds, and refers to how long after initial contact the app should wait before reporting protocol failure. The timer is reset on every message the app receives from connected device.
 
 When loading URIs or code from app, the `InterfacesInc.pde` file is allways included. This is the same as when loading with URIs from the web in the normal fashion.
+
+# Use In Arduino
+The protocol has been implemented for Arduino. It has been introduced as a part of [`PLabBT` library](https://github.com/IDI-PLab/plab-library/tree/master/PLabBT). Implementing files are `PLCUP.h` and `PLCUP.cpp`. Both `PLabBTSerial` and `PLabBTCallback` uses this support.
+
+To simply use, install this library, as described by [Arduino](https://www.arduino.cc).
+
+Examples that show Arduino code are located in [PLabExamples/examples/13.Bluetooth/](https://github.com/IDI-PLab/plab-library/tree/master/PLabExamples/examples/13.Bluetooth) and all contain PLCUP in their name. To get these examples in the Arduino examples menu, copy the folders to the library under a subfolder you call `examples`.
