@@ -1,5 +1,5 @@
 # Programming Lab Code URI Protocol
-This is a simple text based protocol for transfer of either URIs that locate Processing sketches on the Internet or actual Processing code.
+This is a simple text based protocol for transfer of either URIs that locate Processing sketches on the Internet or actual Processing code. The protocol is introduced into the project after release 2.0.1.
 
 ## Version
 The protocol current version is 0.1
