@@ -9,7 +9,7 @@ The PLab Mobile Framework is created by students at [NTNU][1] on request of [NTN
 # Technology Used
 The project uses [Apache Cordova][3] to build and run on both Android and iOS platforms. Plugins are used to get Bluetooth and Bluetooth LE support.
 
-To display the student created GUI, [Processing.js][4] is used. Version 1.4.1 of this software is used. This version is favored over new versions (at least up to and including 1.4.15) because of how it treats touch events.
+To display the student created GUI, [Processing.js][4] is used. The development version after 1.4.16 release of this software is used. This version has problems with treatment of touch events, but a workaround with synthesis of mouse events have been included.
 
 [1]: http://www.ntnu.edu "Norwegian University of Science and Technology - NTNU"
 [2]: https://processing.org "Processing"
