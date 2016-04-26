@@ -26,7 +26,7 @@ The app is designed to run on mobile devices without a mouse. Touch events are i
 Called when moving finger across screen. Is not called on simple tap.
 
 ### mouseMoved()
-Only called once; first time your finger touches the screen. So, the use of this call is exceptionally limited.
+Only called when placing finger on screen, before you move it. Moving finger after initial touch will cause a mouseDragged() event.
 
 ### mouseDragged(MouseEvent e) / mouseMoved(MouseEvent e) / mouseClicked(MouseEvent e) etc.
 The methods are called, but the event is an undefined object. Referencing it would cause an exception. Therefore you are adviced to use the method calls without the argument.
