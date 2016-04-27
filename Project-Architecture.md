@@ -1,4 +1,5 @@
 # Revision history
+* 2016-04-27: Update file structure description. Update architecture description with updated description of settings, version of Processing.js, and event handle override. Valid for commits to branch 2.1.x. Expected to be merged into master as is, and released as v.2.2.0.
 * 2015-08-03: Initial description extended with Processing and Additional Features. Valid for v.2.0.1.
 * 2015-07-31: Initial description. Valid for v.2.0.1.
 
@@ -16,7 +17,6 @@ Structure:
   - res/ - _Resources. Contains app icons etc._
   - www/ - _Main app folder_
     - css/ - _CSS definitions folder_
-      - index.css - _NOT USED! Should be removed in future release_
       - plab.css - _All app CSS definitions_
     - img/ - _Inside app images folder_
     - js/ - _App javascript folder_
@@ -28,17 +28,16 @@ Structure:
         - CHANGELOG - _Processing.js documentation_
         - LICENCE - _Processing.js documentation_
         - LICENCE-HEADER - _Processing.js documentation_
-        - processing-1.4.1.min.js - _Processing.js version used_
-        - processing-1.4.15.js - _NOT USED! Should be removed in future release_
-        - processing-1.4.15.min.js - _NOT USED! Should be removed in future release_
-        - processing.min.js - _NOT USED! Should be removed in future release_
+        - processing.min.js - _Processing.js version used. Currently development version after 1.4.16 release_
       - accelerometer.js - _Support for accessing the device accelerometer_
       - bluetooth.js - _Bluetooth support. Bluetooth plugin API. All bluetooth plugins should only communicate through this for communication functionality. Settings and language are exempt from this rule_
+      - eventhandling.js - _Overrides default touch event handling, and synthesise mouse events based on touch events. Due to impossible stopping of default behaviour of events related to checkboxes and their labels, when touch event target is either input or label node, no override occur. This file allow for newer versions of Processing.js to be run_
       - index.js - _Core app. Currently also holds injection object for Processing sketches. The latter may be moved in future release to processingfunc.js or a new file, as it is semantically the top layer of the app_
       - internet.js - _Internet connectivity check code_
       - language.js - _Multi language support. Holds ALL strings used in app UI_
+      - plcup.js - _PLCUP support. Implements PLCUP as described in this wiki_
       - processingfunc.js - _Responsible for loading, caching and cleaning up after Processing sketches_
-      - settings.js - _API for in-app settings. Store and load settings as key-value pairs_
+      - settings.js - _API for in-app settings. Store and load settings as key-value pairs. Also work as an observable model in the MVC pattern for stored setting values_
     - lib/ - _App included Processing libraries_
       - InterfacesInc.pde - _Processing interfaces available for user_
     - index.html - _App html. All app initial content here_
@@ -99,6 +98,8 @@ For a string to be translatable, it must be located in a DOM object with attribu
 ## Settings
 To get one standardized way of creating elements for the settings menu and storing their values, the `plab.settingsController` has been created. It is the responsibility of this object to build, hide and show the settings screen. It has also the responsibility to store and retrieve values of the settings.
 
+Considering the description above, the name `settingsController` may be misleading. In the MVC pattern, this object will in future changes mainly be used as an observable model for settings. However, it does maintain the responsibility of building the settings view, with controllers and listeners to underlying model. Such the name is retained.
+
 The code responsible for treating settings is located in _settings.js_.
 
 To add an additional setting item or group, call `plab.settingsController.addSettingItem(item)`. The structure of the expected item, and which setting types (text/checkbox etc.) that are supported is documented in _settings.js_, directly beneath licence text.
@@ -109,7 +110,31 @@ All methods prefixed with `create` are used for building DOM objects internally.
 
 `addSettingsItem(item)` adds a new item to the menu, as said above.
 
-`getSettingValue(id)` and `setSettingValue(id, val)` should be used to get or set a setting value externally.
+`addChangeListener(id, listener)` and `removeChangeListener(id, listener)` adds or removes a listener to changes in the value of a setting identified by `id`. The listener signature is `function(id, oldVal, newVal)` where `id` refers to the identifier of the setting being changed, `oldVal` refers to the previous stored value, and `newVal` refers to the new value stored. Change events will only be fired when `oldVal !== newVal`.
+
+`getSettingValue(id)` and `setSettingValue(id, val)` should be used to get or set a setting value externally. When settings change with these calls, a change event is fired.
+
+## Event Overrides
+To get Processing.js to work with the use of mouse events in app, overrides of default touch event handling has been written. These overrides is located in `eventhandling.js`.
+
+This file causes touch events to be replaced by synthetic mouse events. Only _one_ touch event is tracked at any given moment. When the target of a touch event is either `<input>` or `<label>`, no override is performed. No override is done here, as it is impossible to override default behaviour on checkboxes. Firing a synthetic mouse event after a touch event (which is consumed before it hits the checkbox or corresponding label), will most likely to toggle state of the checkbox back to its original value. No workaround for this was found, and such behaviour of app is still a bit sluggish as mouse events that trigger changes is delayed about 0.3 seconds after completion of touch event cycle.
+
+The event overrides are placed on the `body` element of the document.
+
+Fields:
+- `lastStartTarget` follow the last started touch event. Used to determine if a click event should be created after mouse up has been dispatched.
+- `screenStart` stores the location of the last touch start event. Used to determine if a click event should be fired after mouse up has been dispatched.
+- `sqMaxDistance` static definition of the squared distance between a touch start and end that can fire a click event.
+
+Functions:
+
+`touchToMouseDispatch` translate a touch event to a mouse event and dispatches it.
+
+`killNonSelfDispatched` is a special listener that has the responsibility to stop all mouse events _not_ synthesised from reaching any elements further down in the DOM. Events targeted to inputs or labels are not considered.
+
+`updateEventOverrideListeners` starts/refreshes all event override functionality.
+
+All functions prefixed `handle` are event handlers corresponding to the touch event they are named after.
 
 # Bluetooth Connection
 The app has as a target to allow a user to easily communicate to either a Bluetooth or Bluetooth Low Energy device. As such, a standardized way of communicating with communication devices has been created.
@@ -144,7 +169,7 @@ To add additional services, in _btle.js_ modify the `plabAddBT4_0()` function. T
 * Almost at the end, modify where the setting item is added to include your service (the statement `plab.settingsController.addSettingItem(...);`) by filling in an additional option in `options` array.
 
 # Processing
-To allow the user to program a simple user interface very fast, Processing has been selected as Graphical User Interface (GUI) language. The Processing language is a derivate from the Java language, and to translate it to browser runnable (javascript) code, Processing.js has been selected. Processing.js version used in app is 1.4.1. This old version is used due to the handling of mouse events. All Processing.js functionality described in this section is located in _processingfunc.js_ unless stated otherwise.
+To allow the user to program a simple user interface very fast, Processing has been selected as Graphical User Interface (GUI) language. The Processing language is a derivate from the Java language, and to translate it to browser runnable (javascript) code, Processing.js has been selected. Processing.js version used in app is 1.4.16.  All Processing.js functionality described in this section is located in _processingfunc.js_ unless stated otherwise.
 
 The Processing sketch is drawn to one canvas that exists in the app. The canvas is never replaced.
 
